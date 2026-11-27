@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       task:
-        description: 'Gradle task to run (compileJava = fast syntax/symbol check, build = full jar)'
+        description: 'Gradle task (compileJava = syntax/symbol check, build = full jar)'
         required: true
         default: 'compileJava'
   push:
@@ -33,21 +33,38 @@ jobs:
       - name: Show environment
         run: |
           java -version
-          ./gradlew --version || true
-
-      - name: Prepare workspace
-        run: |
           chmod +x gradlew
-          # RFG 需要先解包/反混淆 MC，才能编译
-          ./gradlew setupDecompWorkspace --stacktrace
+
+      # RFG 2.x 会在首次运行任务时自动 deobf；老任务名 setupDecompWorkspace 若不存在也不影响，
+      # 所以这里加 || true，真正的问题留给下面那一步暴露。
+      - name: Prepare workspace (best effort)
+        continue-on-error: true
+        run: |
+          ./gradlew setupDecompWorkspace --stacktrace 2>&1 | tail -n 40 || true
+
+      - name: Gradle task (${{ github.event.inputs.task || 'build' }})
+        id: gradle
+        shell: bash
+        run: |
+          set +e
+          ./gradlew ${{ github.event.inputs.task || 'build' }} --stacktrace --console=plain > build.log 2>&1
+          code=$?
+          echo "exit=$code"
+          tail -n 200 build.log
+          echo "=== compiler errors ==="
+          grep -E "error:|错误:|FAILURE|What went wrong|Caused by" build.log | tail -n 60 || true
+          exit $code
         env:
           GRADLE_OPTS: -Xmx4G -Dorg.gradle.daemon=false
 
-      - name: Build (${{ github.event.inputs.task || 'build' }})
-        run: |
-          ./gradlew ${{ github.event.inputs.task || 'build' }} --stacktrace
-        env:
-          GRADLE_OPTS: -Xmx4G -Dorg.gradle.daemon=false
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
+          if-no-files-found: warn
+          retention-days: 7
 
       - name: Collect jars
         if: always()
@@ -60,7 +77,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ntm-cursed-ff-jar
-          path: |
-            build/libs/*.jar
+          path: build/libs/*.jar
           if-no-files-found: warn
           retention-days: 7
