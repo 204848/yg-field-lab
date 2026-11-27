@@ -15,11 +15,13 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
-import net.minecraftforge.client.event.InputEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import net.minecraftforge.fml.common.gameevent.InputEvent;
+import net.minecraftforge.fml.common.gameevent.TickEvent;
 import net.minecraftforge.fml.relauncher.Side;
 import org.lwjgl.input.Keyboard;
+import org.lwjgl.input.Mouse;
 
 /**
  * 手握「力场控制器」+ 按住 Ctrl 滚轮 → 让护盾球心沿着<b>面朝方向</b>移动（Shift 反向）。
@@ -29,27 +31,34 @@ import org.lwjgl.input.Keyboard;
  * → {@link ControllerActions#addOffset} 复核 → {@code IForceFieldControl#leafia$setOffset}
  * → mixin clamp 到 ±64 + {@code markShieldDirty()}。
  * <p>
- * 客户端<b>不改任何服务端状态</b>，也不预演位移（宁可慢半格也不要出现"客户端动了服务端没动"的错位）。
- * 用 {@code @Mod.EventBusSubscriber(value = Side.CLIENT)} 自动挂到 Forge 事件总线，因此不需要改动
- * 代理/初始化代码；{@code value = Side.CLIENT} 让专用服务端根本不注册这个类（类里引用了
- * {@code Minecraft}，只能用懒加载的方式待在客户端）。
+ * 客户端<b>不改任何服务端状态</b>，也不预演位移（宁可慢半格，也不要出现"客户端动了服务端没动"的错位）。
  * <p>
- * 特意<b>不加</b>类级 {@code @SideOnly}：ASM 数据表与类剥离的执行顺序在这里没保证，
- * 靠 {@code EventBusSubscriber} 的 side 过滤已经足够，而且类加载本身不会触发
- * {@code Minecraft} 的链接（方法体是惰性验证的）。
+ * 1.12.2 的滚轮事件是 {@link InputEvent.MouseInputEvent}（{@code net.minecraftforge.client.event.InputEvent}
+ * 是 1.13+ 才有的类），滚轮量从 {@code Mouse.getEventDWheel()} 取，一格 = ±120。
+ * 该事件<b>不可取消</b>，所以"顺带切换快捷栏"用下一 tick 还原槽位的方式抵消。
  */
 @Mod.EventBusSubscriber(modid = AddonBase.MODID, value = Side.CLIENT)
 public final class ControllerScrollHandler {
+
+	/** 需要还原的快捷栏槽位；-1 = 无需还原。 */
+	private static int restoreSlot = -1;
+	/** 还要还原几次 tick（客户端 tick 的 START/END 各还原一次，防止被同 tick 的输入循环覆盖）。 */
+	private static int restoreTicks = 0;
 
 	private ControllerScrollHandler() {
 	}
 
 	@SubscribeEvent
-	public static void onMouseScroll(InputEvent.MouseScrollEvent event) {
+	public static void onMouseInput(InputEvent.MouseInputEvent event) {
+		// 只认滚轮；鼠标按键也会触发本事件
+		int dwheel = Mouse.getEventDWheel();
+		if (dwheel == 0)
+			return;
+
 		Minecraft mc = Minecraft.getMinecraft();
 		if (mc == null || mc.player == null || mc.world == null)
 			return;
-		// 界面开着时不抢滚轮（界面里滚轮留给以后可能加的偏移微调）
+		// 界面开着时不抢滚轮
 		if (mc.currentScreen != null)
 			return;
 
@@ -70,12 +79,13 @@ public final class ControllerScrollHandler {
 		TileEntity te = mc.world.getTileEntity(bound);
 		if (!(te instanceof TileEntityForceField field) || !(te instanceof IForceFieldControl))
 			return;
-
-		double scroll = event.getScrollDelta();
-		if (scroll == 0D)
+		// 距离太远就不发（服务端还会再校验一次）
+		if (player.getDistanceSq(bound.getX() + 0.5D, bound.getY() + 0.5D, bound.getZ() + 0.5D)
+				> ControllerActions.MAX_BIND_DISTANCE * ControllerActions.MAX_BIND_DISTANCE)
 			return;
 
-		// Shift = 反向（潜行也顺手取反，逻辑一致）
+		double scroll = dwheel > 0 ? 1D : -1D;
+		// Shift = 反向
 		if (player.isSneaking())
 			scroll = -scroll;
 
@@ -88,7 +98,21 @@ public final class ControllerScrollHandler {
 			return;
 
 		PacketForceFieldController.requestOffset(field, dx, dy, dz);
-		// 吞掉这次滚轮，否则会顺便切换快捷栏
-		event.setCanceled(true);
+
+		// MouseInputEvent 不可取消：记下槽位，下一 tick 还原，避免"移动球心的同时把手里物品切走"
+		restoreSlot = player.inventory.currentItem;
+		restoreTicks = 2;
+	}
+
+	@SubscribeEvent
+	public static void onClientTick(TickEvent.ClientTickEvent event) {
+		if (restoreTicks <= 0)
+			return;
+		Minecraft mc = Minecraft.getMinecraft();
+		if (mc.player != null && restoreSlot >= 0 && restoreSlot < 9
+				&& mc.player.inventory.currentItem != restoreSlot)
+			mc.player.inventory.currentItem = restoreSlot;
+		if (event.phase == TickEvent.Phase.END)
+			restoreTicks--;
 	}
 }
