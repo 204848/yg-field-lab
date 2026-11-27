@@ -885,6 +885,11 @@ def getManifestAttributes() {
     if (usesMixins.toBoolean()) {
         attributes['ForceLoadAsMod'] = !containsMixinsAndOrCoreModOnly.toBoolean()
     }
+    // Version reporting: FML shows "Unknown" in crash reports when the @Mod annotation and
+    // mcmod.info both fail to resolve. Tags.VERSION is now used there, and this manifest
+    // entry is the runtime fallback read by com.leafia.dev.asm.LeafiaStartupReport.
+    attributes['Implementation-Title'] = project.name.toString()
+    attributes['Implementation-Version'] = project.version.toString()
     return attributes
 }
 
