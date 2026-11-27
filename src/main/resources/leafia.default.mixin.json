@@ -1,5 +1,5 @@
 {
-  "required": true,
+  "required": false,
   "package": "com.leafia.overwrite_contents.mixin",
   "plugin": "com.leafia.overwrite_contents.MixinConfigPlugin",
   "refmap": "mixins.leafia.refmap.json",

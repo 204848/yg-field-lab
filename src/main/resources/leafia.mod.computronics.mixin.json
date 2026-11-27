@@ -1,5 +1,5 @@
 {
-  "required": true,
+  "required": false,
   "package": "com.leafia.overwrite_contents.mixin.mod",
   "refmap": "mixins.leafia.refmap.json",
   "compatibilityLevel": "JAVA_8",

@@ -1,5 +1,5 @@
 {
-  "required": true,
+  "required": false,
   "package": "com.leafia.overwrite_contents.mixin.mod",
   "plugin": "com.leafia.overwrite_contents.MixinConfigPlugin",
   "refmap": "mixins.leafia.refmap.json",
@@ -179,7 +179,11 @@
     "hbm.MixinExplosionNukeGenericShield",
     "hbm.MixinExplosionThermoShield",
     "hbm.MixinExplosionTomShield",
-    "hbm.MixinLCEExplosionNT"
+    "hbm.MixinLCEExplosionNT",
+    "hbm.MixinEntityBulletBaseNTTickShield",
+    "hbm.MixinEntityBulletBaseMK4TickShield",
+    "hbm.MixinEntityBulletBeamBaseShield",
+    "hbm.MixinEntityThrowableNTShield"
   ],
   "server": [
   ],

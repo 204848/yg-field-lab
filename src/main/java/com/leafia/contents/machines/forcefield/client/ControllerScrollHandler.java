@@ -52,9 +52,37 @@ public final class ControllerScrollHandler {
 	public static void onMouseInput(InputEvent.MouseInputEvent event) {
 		// 只认滚轮；鼠标按键也会触发本事件
 		int dwheel = Mouse.getEventDWheel();
-		if (dwheel == 0)
-			return;
+		if (dwheel != 0)
+			handleScroll(dwheel > 0 ? 1D : -1D);
+	}
 
+	/**
+	 * 1.12.2 的 Forge <b>不会</b>为滚轮触发 {@code MouseInputEvent}（只对按键触发），
+	 * 所以真正的入口是这个每 tick 的轮询：{@code Mouse.getDWheel()} 在 {@code Mouse.next()} 之后才被清零，
+	 * 客户端 tick 的 START 阶段仍然读得到本帧的滚轮量。
+	 * <p>
+	 * 滚轮默认会切快捷栏（{@code EntityPlayerSP} 里读的是同一个 dwheel），所以这里记下槽位并在
+	 * 本 tick 的 END 与下一 tick 的 START 各还原一次，抵消掉那次切换。
+	 */
+	@SubscribeEvent
+	public static void onClientTick(TickEvent.ClientTickEvent event) {
+		if (event.phase == TickEvent.Phase.START) {
+			int dwheel = Mouse.getDWheel();
+			if (dwheel != 0)
+				handleScroll(dwheel > 0 ? 1D : -1D);
+		}
+		// 还原快捷栏（两个阶段都试，避免被同 tick 的输入循环覆盖）
+		if (restoreTicks > 0) {
+			Minecraft mc = Minecraft.getMinecraft();
+			if (mc.player != null && restoreSlot >= 0 && restoreSlot < 9
+					&& mc.player.inventory.currentItem != restoreSlot)
+				mc.player.inventory.currentItem = restoreSlot;
+			if (event.phase == TickEvent.Phase.END)
+				restoreTicks--;
+		}
+	}
+
+	private static void handleScroll(double scroll) {
 		Minecraft mc = Minecraft.getMinecraft();
 		if (mc == null || mc.player == null || mc.world == null)
 			return;
@@ -79,12 +107,10 @@ public final class ControllerScrollHandler {
 		TileEntity te = mc.world.getTileEntity(bound);
 		if (!(te instanceof TileEntityForceField field) || !(te instanceof IForceFieldControl))
 			return;
-		// 距离太远就不发（服务端还会再校验一次）
 		if (player.getDistanceSq(bound.getX() + 0.5D, bound.getY() + 0.5D, bound.getZ() + 0.5D)
 				> ControllerActions.MAX_BIND_DISTANCE * ControllerActions.MAX_BIND_DISTANCE)
 			return;
 
-		double scroll = dwheel > 0 ? 1D : -1D;
 		// Shift = 反向
 		if (player.isSneaking())
 			scroll = -scroll;
@@ -99,20 +125,8 @@ public final class ControllerScrollHandler {
 
 		PacketForceFieldController.requestOffset(field, dx, dy, dz);
 
-		// MouseInputEvent 不可取消：记下槽位，下一 tick 还原，避免"移动球心的同时把手里物品切走"
+		// 记下槽位：滚轮那一帧会切到相邻槽，tick 内还原
 		restoreSlot = player.inventory.currentItem;
 		restoreTicks = 2;
-	}
-
-	@SubscribeEvent
-	public static void onClientTick(TickEvent.ClientTickEvent event) {
-		if (restoreTicks <= 0)
-			return;
-		Minecraft mc = Minecraft.getMinecraft();
-		if (mc.player != null && restoreSlot >= 0 && restoreSlot < 9
-				&& mc.player.inventory.currentItem != restoreSlot)
-			mc.player.inventory.currentItem = restoreSlot;
-		if (event.phase == TickEvent.Phase.END)
-			restoreTicks--;
 	}
 }

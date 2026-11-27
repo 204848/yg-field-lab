@@ -30,16 +30,20 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import org.lwjgl.opengl.GL11;
 
 /**
- * 「力场控制器」的 3D 预览：手持控制器时，把绑定力场的覆盖范围画成线框。
+ * 「力场控制器」的 3D 预览：只要手持控制器且绑定有效，就把力场覆盖范围画成线框。
  * <p>
- * 触发条件（全部满足才画）：
+ * 触发条件（宽松版，目的就是"随时能看到改动的影响"）：
  * <ol>
+ *   <li>{@link PreviewState#isEnabled()} 为真（GUI 里的开关，默认值由那边决定）；</li>
  *   <li>主手或副手拿着实现了 {@link IFieldControllerItem} 的物品，且已绑定坐标；</li>
- *   <li>绑定维度 == 玩家维度；</li>
- *   <li>玩家没在潜行（方便截图/避免挡视线）；</li>
- *   <li>与球心距离 &lt; {@link #MAX_DIST}（96 格）；</li>
- *   <li>靠得够近（壳面距离 &lt; {@link #NEAR_DIST}），或者在朝它看。</li>
+ *   <li>绑定维度 == 玩家维度（未绑定维度时不做过滤）；</li>
+ *   <li>与球心距离 &lt; {@link #MAX_DIST}（128 格）；</li>
  * </ol>
+ * <b>不再</b>要求"靠近"或"看向"才画，"潜行"也不再禁止——潜行只是把线框压到
+ * {@link #SNEAK_ALPHA} 倍并暂时不画文字，方便截图时不挡视线。
+ * GUI 打开时照常绘制：{@code RenderWorldLastEvent} 在 GUI 打开期间照样触发，
+ * 这里<b>没有</b>任何 {@code currentScreen} 判断，所以调半径/偏移的当下就能看到变化。
+ * <p>
  * 数据来源是<b>客户端直接读 TE</b>（{@link IForceFieldControl}），不碰 {@code ShieldRegistry}：
  * 那张静态表主要在服务端维护，客户端读不到可靠数据。TE 不可用时退化成一个红色小球提示。
  * <p>
@@ -59,25 +63,29 @@ import org.lwjgl.opengl.GL11;
 public final class FieldPreviewRenderer {
 
 	/** 超过这个距离（到球心）就不画。 */
-	private static final double MAX_DIST = 96D;
-	/** 壳面距离小于这个值时无条件画（用壳面而不是球心，半径 64 的大球站在里面也能看到）。 */
-	private static final double NEAR_DIST = 24D;
-	/** 看得多准才算"看向它"：视线与"眼→球心"的夹角余弦阈值（约 44°）。 */
+	private static final double MAX_DIST = 128D;
+	/** 看得多准才算"看向它"：视线与"眼→球心"的夹角余弦阈值（约 44°）。只影响文字。 */
 	private static final double LOOK_COS = 0.72D;
+	/** 这个距离内无论看不看都画文字。 */
+	private static final double LABEL_ALWAYS_DIST = 32D;
+	/** 潜行时的整体 alpha 衰减（"更透明的线框"而不是完全不画）。 */
+	private static final float SNEAK_ALPHA = 0.4F;
 
-	/** 状态色：正常 / 血量偏低 / 濒危 / 离线。 */
-	private static final int COL_NORMAL = 0x3AE0C8;
-	private static final int COL_WARN = 0xE0A030;
-	private static final int COL_LOW = 0xE0403A;
-	private static final int COL_OFFLINE = 0x8A929B;
+	/** 状态色（比旧版更饱和）。 */
+	private static final int COL_NORMAL = 0x1FFFD2;
+	private static final int COL_WARN = 0xFFB01E;
+	private static final int COL_LOW = 0xFF2E24;
+	private static final int COL_OFFLINE = 0x9AA6B2;
 	/** 退化提示（TE 不是 IForceFieldControl / 方块没了）的颜色。 */
-	private static final int COL_MISSING = 0xFF3A3A;
+	private static final int COL_MISSING = 0xFF2020;
 
 	/** 退化提示球半径。 */
 	private static final double MISSING_RADIUS = 1D;
 	/** 十字轴线半长：随半径缩放，但有上下限，避免大球时准星细成一根线。 */
-	private static final double AXIS_MIN = 1.4D;
-	private static final double AXIS_MAX = 6D;
+	private static final double AXIS_MIN = 2.0D;
+	private static final double AXIS_MAX = 9.0D;
+	/** 地面圆环的伪粗细（格）。 */
+	private static final double RING_THICKNESS = 0.13D;
 
 	/** 复用同一个 sink，避免每帧分配（只在渲染线程用）。 */
 	private static final RelSink SINK = new RelSink();
@@ -87,14 +95,16 @@ public final class FieldPreviewRenderer {
 
 	@SubscribeEvent
 	public static void onRenderWorldLast(RenderWorldLastEvent evt) {
+		if (!PreviewState.isEnabled())
+			return;
+
 		Minecraft mc = Minecraft.getMinecraft();
 		if (mc == null || mc.world == null || mc.player == null)
 			return;
 
 		EntityPlayer player = mc.player;
-		// 潜行 = 静音模式：截图、搭机器的时候不想被线框糊住眼睛
-		if (player.isSneaking())
-			return;
+		// 潜行 = 半透明模式（看得见但挡不住视线），不再直接关掉
+		boolean sneaking = player.isSneaking();
 
 		Bound bound = findBound(player);
 		if (bound == null)
@@ -119,10 +129,17 @@ public final class FieldPreviewRenderer {
 		double dist = Math.sqrt(relX * relX + relY * relY + relZ * relZ);
 		if (!(dist < MAX_DIST))
 			return;
-		if (dist - pv.radius > NEAR_DIST && !looksAt(player, partial, relX, relY, relZ, dist))
-			return;
 
-		draw(mc, player, partial, pv, relX, relY, relZ, dist, bound.pos, camX, camY, camZ);
+		// 呼吸脉动：同一场地相位固定（拿坐标做 hash），不随视角抖动
+		double hash = ((pv.x * 0.37D + pv.y * 0.73D + pv.z * 1.11D) * 13D) % (Math.PI * 2D);
+		float pulse = (float) (1D + 0.10D * Math.sin(mc.world.getTotalWorldTime() * 0.10D + hash));
+		float alphaMul = (sneaking ? SNEAK_ALPHA : 1F) * pulse;
+
+		boolean looking = looksAt(player, partial, relX, relY, relZ, dist);
+		boolean label = !sneaking && (looking || dist <= LABEL_ALWAYS_DIST);
+
+		draw(mc, player, partial, pv, relX, relY, relZ, dist, bound.pos, camX, camY, camZ,
+				alphaMul, label);
 	}
 
 	/* ==================== 数据解析 ==================== */
@@ -157,7 +174,7 @@ public final class FieldPreviewRenderer {
 	 * <p>
 	 * 球心解析顺序：
 	 * <ol>
-	 *   <li>优先用 {@code leafia$getCenterX/Y/Z()}（未来由 Mixin 实现成"方块中心 + 偏移"）；</li>
+	 *   <li>优先用 {@code leafia$getCenterX/Y/Z()}（由 Mixin 实现成"方块中心 + 偏移"）；</li>
 	 *   <li>接口里这几个是 {@code default} 桩（当前返回 0），检测到全 0 时退回
 	 *       {@code 方块中心 + leafia$getOffsetX/Y/Z()}；偏移本身也是 default 桩时就等于方块中心；</li>
 	 *   <li>方块中心取 {@code pos + 0.5}，与 {@code TileEntityForceField.doField} 的判定中心一致。</li>
@@ -236,15 +253,15 @@ public final class FieldPreviewRenderer {
 				rgb = COL_NORMAL;
 			}
 
-			String label;
+			String text;
 			if (!online) {
-				label = "OFFLINE";
+				text = "OFFLINE";
 			} else {
-				label = String.format(Locale.ROOT, "R=%.1f  S=%.2f  %d%%",
+				text = String.format(Locale.ROOT, "R=%.1f  S=%.2f  %d%%",
 						radius, strength, Math.round(healthRatio * 100F));
 			}
 
-			Preview pv = new Preview(cx, cy, cz, radius, rgb, label);
+			Preview pv = new Preview(cx, cy, cz, radius, rgb, text);
 			pv.online = online;
 			pv.blinking = blinking;
 			return pv;
@@ -258,7 +275,8 @@ public final class FieldPreviewRenderer {
 
 	private static void draw(Minecraft mc, EntityPlayer player, float partial, Preview pv,
 							 double relX, double relY, double relZ, double dist,
-							 BlockPos pos, double camX, double camY, double camZ) {
+							 BlockPos pos, double camX, double camY, double camZ,
+							 float alphaMul, boolean drawLabel) {
 		Tessellator tes = Tessellator.getInstance();
 		BufferBuilder buf = tes.getBuffer();
 
@@ -266,16 +284,14 @@ public final class FieldPreviewRenderer {
 		float green = channel(pv.rgb, 8);
 		float blue = channel(pv.rgb, 0);
 
-		int axisBudget = FieldPreviewGeometry.MAX_VERTICES;
-
 		GlStateManager.pushMatrix();
 		GlStateManager.disableTexture2D();
 		GlStateManager.disableLighting();
 		GlStateManager.enableBlend();
-		GlStateManager.tryBlendFuncSeparate(
-				GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, GL11.GL_ONE, GL11.GL_ZERO);
+		// 加法混合 + 线宽 2.2：比旧版的半透明细线明显得多
+		GlStateManager.tryBlendFuncSeparate(GL11.GL_SRC_ALPHA, GL11.GL_ONE, GL11.GL_ONE, GL11.GL_ZERO);
 		GlStateManager.depthMask(false);
-		GlStateManager.glLineWidth(1.0F);
+		GlStateManager.glLineWidth(dist < 40D ? 2.2F : 1.6F);
 
 		boolean begun = false;
 		try {
@@ -283,32 +299,34 @@ public final class FieldPreviewRenderer {
 			begun = true;
 
 			SINK.bind(buf, relX, relY, relZ, FieldPreviewGeometry.MAX_VERTICES);
+			int budget = FieldPreviewGeometry.MAX_VERTICES;
 
 			int used;
 			double axisLen;
 			if (pv.missing) {
 				// 没响应：一个小红球 + 准星，位置就是绑定坐标
-				float a = 0.42F;
-				used = FieldPreviewGeometry.sphere(SINK, axisBudget, MISSING_RADIUS, 8, 16,
+				float a = Math.min(1F, 0.55F * alphaMul);
+				used = FieldPreviewGeometry.sphere(SINK, budget, MISSING_RADIUS, 8, 16,
 						red, green, blue, a);
-				axisLen = MISSING_RADIUS * 1.6D;
-				used += FieldPreviewGeometry.crossAxes(SINK, axisBudget - used, axisLen,
+				axisLen = MISSING_RADIUS * 1.8D;
+				used += FieldPreviewGeometry.crossAxes(SINK, budget - used, axisLen,
 						red, green, blue, Math.min(1F, a + 0.25F));
 			} else {
 				FieldPreviewGeometry.Lod lod = FieldPreviewGeometry.lodFor(dist);
-				float alpha = lod.alpha;
+				float alpha = Math.min(1F, lod.alpha * alphaMul);
 				if (pv.blinking)
 					alpha = Math.min(1F, alpha + 0.18F);
 
-				used = FieldPreviewGeometry.sphere(SINK, axisBudget, pv.radius, lod.lat, lod.lon,
+				used = FieldPreviewGeometry.sphere(SINK, budget, pv.radius, lod.lat, lod.lon,
 						red, green, blue, alpha);
 
-				axisLen = Math.max(AXIS_MIN, Math.min(AXIS_MAX, pv.radius * 0.3D));
-				used += FieldPreviewGeometry.crossAxes(SINK, axisBudget - used, axisLen,
+				axisLen = Math.max(AXIS_MIN, Math.min(AXIS_MAX, pv.radius * 0.45D));
+				used += FieldPreviewGeometry.crossAxes(SINK, budget - used, axisLen,
 						red, green, blue, Math.min(1F, alpha + 0.2F));
 
-				used += FieldPreviewGeometry.groundRing(SINK, axisBudget - used, pv.radius,
-						lod.ringSteps, red, green, blue, alpha * 0.7F);
+				// 双线圆环 = 视觉上的"加粗"
+				used += FieldPreviewGeometry.ringBand(SINK, budget - used, pv.radius,
+						RING_THICKNESS, lod.ringSteps, red, green, blue, Math.min(1F, alpha * 0.95F));
 			}
 
 			// 方块中心 → 偏移后球心 的虚线连线：把"球心被搬走了多少"直接画出来
@@ -319,18 +337,18 @@ public final class FieldPreviewRenderer {
 			if (!pv.missing && offLen > 0.05D) {
 				// sink 换成"纯相机相对"坐标（偏移置 0），点自己带世界坐标
 				SINK.bind(buf, 0D, 0D, 0D, FieldPreviewGeometry.MAX_VERTICES);
-				int budget = FieldPreviewGeometry.MAX_VERTICES - used;
+				int linkBudget = FieldPreviewGeometry.MAX_VERTICES - used;
 				int segs = Math.min(24, Math.max(2, (int) Math.ceil(offLen)));
 				double ox0 = pos.getX() + 0.5D - camX;
 				double oy0 = pos.getY() + 0.5D - camY;
 				double oz0 = pos.getZ() + 0.5D - camZ;
-				for (int i = 0; i < segs && budget >= 2; i += 2) {
+				for (int i = 0; i < segs && linkBudget >= 2; i += 2) {
 					double t0 = i / (double) segs;
 					double t1 = (i + 1) / (double) segs;
-					budget -= FieldPreviewGeometry.segment(SINK, budget,
+					linkBudget -= FieldPreviewGeometry.segment(SINK, linkBudget,
 							ox0 + offX * t0, oy0 + offY * t0, oz0 + offZ * t0,
 							ox0 + offX * t1, oy0 + offY * t1, oz0 + offZ * t1,
-							red, green, blue, 0.75F);
+							1F, 1F, 1F, 0.8F * alphaMul);
 				}
 			}
 		} finally {
@@ -340,6 +358,7 @@ public final class FieldPreviewRenderer {
 
 		GlStateManager.glLineWidth(1.0F);
 		GlStateManager.depthMask(true);
+		// 复位混合函数：加法混合会"泄漏"给后面画的东西（包括文字 / 其他 TESR）
 		GlStateManager.tryBlendFuncSeparate(
 				GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, GL11.GL_ONE, GL11.GL_ZERO);
 		GlStateManager.disableBlend();
@@ -348,7 +367,8 @@ public final class FieldPreviewRenderer {
 		GlStateManager.popMatrix();
 		GlStateManager.color(1F, 1F, 1F, 1F);
 
-		drawLabel(mc, player, partial, pv, relX, relY, relZ, dist);
+		if (drawLabel)
+			drawLabelText(mc, player, partial, pv, relX, relY, relZ, dist);
 	}
 
 	/**
@@ -357,8 +377,8 @@ public final class FieldPreviewRenderer {
 	 * 世界坐标里画字必须做 billboard：先转到球心，再按玩家朝向反转 yaw/pitch，然后
 	 * {@code scale(-s, -s, s)} 把字翻正（MC 的字体坐标系是左上原点、Y 朝下）。
 	 */
-	private static void drawLabel(Minecraft mc, EntityPlayer player, float partial, Preview pv,
-								  double relX, double relY, double relZ, double dist) {
+	private static void drawLabelText(Minecraft mc, EntityPlayer player, float partial, Preview pv,
+									  double relX, double relY, double relZ, double dist) {
 		FontRenderer fr = mc.fontRenderer;
 		if (fr == null || pv.label == null || pv.label.isEmpty())
 			return;
@@ -366,7 +386,7 @@ public final class FieldPreviewRenderer {
 		double lift = Math.min(2.5D, pv.radius * 0.35D) + 0.6D;
 		float yaw = player.prevRotationYaw + (player.rotationYaw - player.prevRotationYaw) * partial;
 		float pitch = player.prevRotationPitch + (player.rotationPitch - player.prevRotationPitch) * partial;
-		// 距离越远字越大，保证 96 格外也能看清
+		// 距离越远字越大，保证 128 格外也能看清
 		float scale = 0.021F * (float) Math.max(1D, dist / 12D);
 		int color = 0xFF000000 | (pv.rgb & 0xFFFFFF);
 
@@ -391,7 +411,7 @@ public final class FieldPreviewRenderer {
 
 	/* ==================== 小工具 ==================== */
 
-	/** 视线是否大致朝向目标。 */
+	/** 视线是否大致朝向目标（只用来决定要不要画文字）。 */
 	private static boolean looksAt(EntityPlayer player, float partial,
 								   double relX, double relY, double relZ, double dist) {
 		if (dist < 1.0E-4D)

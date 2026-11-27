@@ -15,6 +15,7 @@ package com.leafia.contents.machines.forcefield.client;
  *   <li>{@link #sphere}：经纬线线框球，密度由 {@link #lodFor(double)} 按视距分档；</li>
  *   <li>{@link #crossAxes}：球心处的十字准星 + 三条轴线（带端点刻度），用来确认球心位置；</li>
  *   <li>{@link #groundRing}：穿过球心高度的水平虚线圆环，一眼看出覆盖半径；</li>
+ *   <li>{@link #ringBand}：双线圆环（同样的虚线，两条半径略微错开 → 看起来是"加粗"）；</li>
  *   <li>{@link #segment}：通用单段直线（渲染器用它画"方块中心 → 偏移后球心"的连线）。</li>
  * </ul>
  * 顶点预算 {@link #MAX_VERTICES} = 6000：所有方法都接受 {@code budget}（剩余顶点数），
@@ -253,5 +254,26 @@ public final class FieldPreviewGeometry {
 		sink.vertex(x0, y0, z0, r, g, b, a);
 		sink.vertex(x1, y1, z1, r, g, b, a);
 		return used + 2;
+	}
+
+	/**
+	 * 「加粗」圆环：同一条虚线圈画两遍，半径上下各错开 {@code thickness / 2}。
+	 * <p>
+	 * 为什么不用 {@code glLineWidth}：单次 batch 只能有一个线宽，而球体、十字、圆环
+	 * 要共用同一次 {@code begin/draw}（性能要求），所以环的粗细只能靠双线来伪造。
+	 * 视觉上两条线相距 0.1 格左右就已经明显是一条粗线，顶点成本只翻一倍。
+	 *
+	 * @param radius    环半径（格）
+	 * @param thickness 伪粗细（格），建议 0.10~0.16
+	 * @param steps     圆周切分段数，实际画 {@code steps / 2} × 2 段
+	 */
+	public static int ringBand(Sink sink, int budget, double radius, double thickness, int steps,
+							   float r, float g, float b, float a) {
+		if (sink == null || budget < 4 || !(radius > 0D))
+			return 0;
+		double half = Math.max(0.01D, thickness * 0.5D);
+		int used = groundRing(sink, budget / 2, Math.max(0.1D, radius - half), steps, r, g, b, a);
+		used += groundRing(sink, budget - used, radius + half, steps, r, g, b, a * 0.85F);
+		return used;
 	}
 }

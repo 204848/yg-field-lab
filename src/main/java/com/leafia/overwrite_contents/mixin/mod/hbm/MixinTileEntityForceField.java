@@ -690,4 +690,41 @@ public abstract class MixinTileEntityForceField implements IForceFieldControl, L
 	public void onPlayerValidate(EntityPlayer plr) {
 		PacketForceFieldController.sendStateTo(leafia$self(), plr);
 	}
+
+	/* ==================== 8. 升级件堆叠后补血（HP 上限涨了但血条还是空的） ==================== */
+
+	/** 上一 tick 的 maxHealth；-1 = 还没记录过。 */
+	@Unique
+	private int leafia$lastMaxHealth = -1;
+
+	/**
+	 * 注入点：{@code update()}（{@code func_73660_a}）TAIL。
+	 * <p>
+	 * 本体的算法（jar 字节码 405~500 行区间）是：
+	 * <pre>
+	 *   maxHealth = 100;
+	 *   if (slot1 == upgrade_radius) radius += count * 16;
+	 *   if (slot2 == upgrade_health) maxHealth += count * 50;
+	 * </pre>
+	 * 也就是说<b>一个槽里的堆叠数量已经参与计算</b>——我们把这俩升级件的堆叠上限提到 64 之后，
+	 * 满槽 = 半径 +1024 格 / 血量 +3200。但本体<b>不会因为上限变大就补当前血量</b>，
+	 * 所以玩家的直观感受是"HP 没变高"（血条从满变成 3%）。
+	 * <p>
+	 * 这里做两件事：
+	 * <ol>
+	 *   <li>发现 maxHealth 变大（装了升级件）→ 直接把 health 补满，观感正确；</li>
+	 *   <li>顺手把 health clamp 在 [0, maxHealth]，防止上限调小后血条越界。</li>
+	 * </ol>
+	 * 只在服务端做（客户端 health 吃网络同步，本地改会被下一个包覆盖，还可能闪一下）。
+	 */
+	@Inject(method = "update", at = @At("TAIL"), remap = true, require = 1)
+	private void leafia$topUpHealthOnUpgradeChange(CallbackInfo ci) {
+		if (leafia$self().getWorld() == null || leafia$self().getWorld().isRemote)
+			return;
+		if (maxHealth > leafia$lastMaxHealth && leafia$lastMaxHealth > 0)
+			health = maxHealth;
+		else if (health > maxHealth)
+			health = maxHealth;
+		leafia$lastMaxHealth = maxHealth;
+	}
 }
