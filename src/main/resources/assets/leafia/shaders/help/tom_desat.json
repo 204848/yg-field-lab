@@ -1,0 +1,23 @@
+{
+  "targets": [
+    "swap"
+  ],
+  "passes": [
+    {
+      "name": "leafia:leaf_desat",
+      "intarget": "minecraft:main",
+      "outtarget": "swap",
+      "uniforms": [
+        {
+          "name": "Intensity",
+          "access": "intensity"
+        }
+      ]
+    },
+    {
+      "name": "leafia:leaf_blit_opaque",
+      "intarget": "swap",
+      "outtarget": "minecraft:main"
+    }
+  ]
+}

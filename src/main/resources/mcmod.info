@@ -1,0 +1,17 @@
+[{
+    "modid": "${modid}",
+    "name": "${modname}",
+    "description": "Some cursed addon for NTM Community Edition. Field Manager / Simplified Panel build",
+    "version": "1.5.1.8-cursed-ff2",
+    "mcversion": "${mcversion}",
+    "logoFile": "",
+    "url": "",
+    "authorList": [
+        "Leafia",
+        "movblock"
+    ],
+    "credits": "Includes separately licensed LGPL Code and Assets components. See NOTICE.",
+    "dependencies": [
+      "hbm"
+    ]
+}]

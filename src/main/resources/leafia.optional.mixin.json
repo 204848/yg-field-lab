@@ -1,0 +1,17 @@
+{
+  "required": false,
+  "package": "com.leafia.overwrite_contents.mixin",
+  "plugin": "com.leafia.overwrite_contents.MixinConfigPlugin",
+  "refmap": "mixins.leafia.refmap.json",
+  "compatibilityLevel": "JAVA_8",
+  "target": "@env(DEFAULT)",
+  "client": [
+    "MixinEntityRenderer_AcidRain",
+    "MixinGuiMainMenu_WackySplashes"
+  ],
+  "mixins": [
+  ],
+  "server": [],
+  "setSourceFile": true,
+  "minVersion": "0.8.7"
+}

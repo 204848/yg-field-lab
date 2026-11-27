@@ -1,0 +1,66 @@
+name: CI Build
+
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: 'Gradle task to run (compileJava = fast syntax/symbol check, build = full jar)'
+        required: true
+        default: 'compileJava'
+  push:
+    branches: [ ci ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Setup Gradle (with cache)
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
+
+      - name: Show environment
+        run: |
+          java -version
+          ./gradlew --version || true
+
+      - name: Prepare workspace
+        run: |
+          chmod +x gradlew
+          # RFG 需要先解包/反混淆 MC，才能编译
+          ./gradlew setupDecompWorkspace --stacktrace
+        env:
+          GRADLE_OPTS: -Xmx4G -Dorg.gradle.daemon=false
+
+      - name: Build (${{ github.event.inputs.task || 'build' }})
+        run: |
+          ./gradlew ${{ github.event.inputs.task || 'build' }} --stacktrace
+        env:
+          GRADLE_OPTS: -Xmx4G -Dorg.gradle.daemon=false
+
+      - name: Collect jars
+        if: always()
+        run: |
+          echo '--- build/libs ---'
+          ls -la build/libs || true
+
+      - name: Upload jar
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ntm-cursed-ff-jar
+          path: |
+            build/libs/*.jar
+          if-no-files-found: warn
+          retention-days: 7

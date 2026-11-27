@@ -1,0 +1,20 @@
+// CN mirror first, official sources below
+
+repositories {
+    // CN mirror first, official sources below
+    if (!System.getenv('CI')) {
+        maven { name "Tencent Mirror"; url "https://mirrors.cloud.tencent.com/nexus/repository/maven-public/" }
+    }
+    maven {
+        name "Warfactory Releases"
+        url "https://repo.warfactory.co/releases"
+    }
+    maven {
+        name "Warfactory Snapshots"
+        url "https://repo.warfactory.co/snapshots"
+    }
+    maven {
+        name "thiakil"
+        url "https://maven.thiakil.com"
+    }
+}

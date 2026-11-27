@@ -1,0 +1,44 @@
+// SPDX-FileCopyrightText: 2026 Leafia
+// SPDX-License-Identifier: LicenseRef-PolyForm-Shield-1.0.0
+
+package com.leafia.contents.machines.misc.modular_turbine.ports;
+
+import com.hbm.lib.DirPos;
+import com.hbm.lib.ForgeDirection;
+import com.hbm.tileentity.TileEntityProxyCombo;
+import com.leafia.contents.machines.misc.modular_turbine.separator.MTSeparator9x9;
+import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.EnumFacing;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
+import org.jetbrains.annotations.Nullable;
+
+public class MTPort9x9Inline extends MTSeparator9x9 implements IMTPortBlock {
+	public MTPort9x9Inline(String s) {
+		super(s);
+	}
+	@Override
+	public DirPos[] getConPos(BlockPos pos,EnumFacing facing) {
+		return new DirPos[]{
+				new DirPos(pos.up(shaftHeight()).offset(facing),ForgeDirection.getOrientation(facing)),
+				new DirPos(pos.up(shaftHeight()).offset(facing,-1),ForgeDirection.getOrientation(facing.getOpposite()))
+		};
+	}
+	@Override
+	public TurbineComponentType componentType() {
+		return TurbineComponentType.INLINE_PORT;
+	}
+	@Override
+	public @Nullable TileEntity createNewTileEntity(World worldIn,int meta) {
+		if (meta >= 12) return new MTComponentPortTE();
+		if (meta >= extra) return new TileEntityProxyCombo(false,false,true);
+		return null;
+	}
+	@Override
+	protected void fillSpace(World world,int x,int y,int z,ForgeDirection dir,int o) {
+		super.fillSpace(world,x,y,z,dir,o);
+		EnumFacing face = dir.toEnumFacing();
+		EnumFacing rot = face.rotateY();
+		makeExtra(world,x,y+shaftHeight(),z);
+	}
+}

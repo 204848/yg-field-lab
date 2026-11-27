@@ -1,0 +1,11 @@
+﻿==== retry-build: task=compileJava maxTry=8 root= ====
+gradle: C:\Users\Administrator\.gradle\wrapper\dists\gradle-9.2.1-bin\9fgc9dy84duywbml6zqd0l4mo\gradle-9.2.1\bin\gradle.bat
+
+---- attempt 1 / 8  23:46:56 ----
+Starting a Gradle Daemon, 2 busy and 3 incompatible Daemons could not be reused, use --status for details
+attempt 1 failed (exit -1), retrying...
+
+---- attempt 2 / 6  00:13:51 ----
+
+---- attempt 2 / 8  00:13:52 ----
+Starting a Gradle Daemon, 5 busy and 3 incompatible Daemons could not be reused, use --status for details

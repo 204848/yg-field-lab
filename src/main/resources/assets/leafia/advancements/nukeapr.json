@@ -1,0 +1,28 @@
+{
+  "parent": "leafia:zetalite",
+  "display": {
+    "icon": {
+      "item": "leafia:particle_absorption"
+    },
+    "title": {
+      "translate": "advancement.leafia.nukeapr"
+    },
+    "description": {
+      "translate": "advancement.leafia.nukeapr.desc"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "impossible": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "impossible"
+    ]
+  ]
+}

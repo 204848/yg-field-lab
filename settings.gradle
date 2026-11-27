@@ -1,0 +1,47 @@
+pluginManagement {
+    repositories {
+        // CN mirror first (slow network), official sources below as fallback
+        if (!System.getenv('CI')) {
+            // 只有本机构建才走国内镜像，GitHub Actions 上直接用官方源
+            maven {
+                name 'Tencent Mirror'
+                url 'https://mirrors.cloud.tencent.com/nexus/repository/maven-public/'
+            }
+            maven {
+                name 'Tencent Gradle Plugins'
+                url 'https://mirrors.cloud.tencent.com/nexus/repository/gradle-plugins/'
+            }
+        }
+        maven {
+            // CN mirror first (slow network), official sources below as fallback
+            name 'GTNH Maven'
+            url 'https://nexus.gtnewhorizons.com/repository/public/'
+            //noinspection GroovyAssignabilityCheck
+            mavenContent {
+                includeGroup 'com.gtnewhorizons'
+                includeGroup 'com.gtnewhorizons.retrofuturagradle'
+            }
+        }
+        gradlePluginPortal()
+        mavenCentral()
+        mavenLocal()
+    }
+}
+
+plugins {
+    id 'com.diffplug.blowdryerSetup' version '1.7.1'
+    // CN mirror first (slow network), official sources below as fallback
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+}
+
+blowdryerSetup {
+    repoSubfolder 'spotless'
+    github 'GregTechCEu/Buildscripts', 'tag', 'v1.0.7'
+}
+
+rootProject.name = rootProject.projectDir.getName()
+
+include('lgpl-assets')
+project(':lgpl-assets').projectDir = file('modules/lgpl-assets')
+include('lgpl-code')
+project(':lgpl-code').projectDir = file('modules/lgpl-code')

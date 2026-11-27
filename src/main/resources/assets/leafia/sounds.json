@@ -1,0 +1,142 @@
+{
+  "weapon.mukeExplosion": {"subtitle": "subtitles.weapon.mukeExplosion", "category": "player", "sounds": [{"name": "leafia:weapon/mukeExplosion", "stream": false}]},
+
+  "external.furnacestressed00": {"category": "block", "sounds": [{"name": "leafia:external/furnacestressed00", "stream": false}]},
+  "external.furnacestressed01": {"category": "block", "sounds": [{"name": "leafia:external/furnacestressed01", "stream": false}]},
+  "external.furnacestressed02": {"category": "block", "sounds": [{"name": "leafia:external/furnacestressed02", "stream": false}]},
+  "external.furnacestressed03": {"category": "block", "sounds": [{"name": "leafia:external/furnacestressed03", "stream": false}]},
+  "external.furnacestressed04": {"category": "block", "sounds": [{"name": "leafia:external/furnacestressed04", "stream": false}]},
+  "external.furnacestressed05": {"category": "block", "sounds": [{"name": "leafia:external/furnacestressed05", "stream": false}]},
+  "external.furnacestressed06": {"category": "block", "sounds": [{"name": "leafia:external/furnacestressed06", "stream": false}]},
+
+  "external.pipestressed": {"category": "block", "sounds": [
+    {"name": "leafia:external/pipestress02", "stream": false},
+    {"name": "leafia:external/pipestress05", "stream": false},
+    {"name": "leafia:external/pipestress08", "stream": false},
+    {"name": "leafia:external/pipestress12", "stream": false},
+    {"name": "leafia:external/pipestress16", "stream": false},
+    {"name": "leafia:external/pipestress17", "stream": false}
+  ]},
+
+  "external.arc_welder": {"subtitle": "subtitles.block.arc_welder", "category": "block", "sounds": [{"name": "leafia:external/stationeers_welder_dualmix_2", "stream": false}]},
+  "external.arc_welder_start": {"subtitle": "subtitles.block.arc_welder_start", "category": "block", "sounds": [{"name": "leafia:external/stationeers_welder_arc_start", "stream": false}]},
+  "external.arc_welder_stop": {"subtitle": "subtitles.block.arc_welder_stop", "category": "block", "sounds": [{"name": "leafia:external/stationeers_welder_arc_stop", "stream": false}]},
+
+  "external.pwrcontrolstart": {"category": "block", "sounds": [{"name": "leafia:external/stormworks_hingepivot4_start", "stream": false}]},
+  "external.pwrcontrol": {"category": "block", "sounds": [{"name": "leafia:external/stormworks_hingepivot4_loop", "stream": false}]},
+  "external.pwrcontrolstop": {"category": "block", "sounds": [{"name": "leafia:external/stormworks_hingepivot4_end", "stream": false}]},
+
+  "external.pwrelement": {"category": "block", "sounds": [{"name": "leafia:external/stormworks_nuclear_hum", "stream": false}]},
+
+  "external.modular_turbine": {"category": "block", "sounds": [{"name": "leafia:external/stormworks_turbine_slowed", "stream": false}]},
+
+  "external.machineDestroyed": {"category": "block", "sounds": [{"name": "leafia:external/apeboss_death", "stream": false}]},
+  "external.machineExplode": {"category": "block", "sounds": [{"name": "leafia:external/mech_explosion", "stream": false}]},
+
+  "external.sbpickore": {"category": "block", "sounds": [{"name": "leafia:external/pickaxe_ore", "stream": false},{"name": "leafia:external/pickaxe_ore2", "stream": false}]},
+
+  "external.sbwallswitch": {"subtitle": "subtitles.ccp.sbwallswitch", "category": "block", "sounds": [{"name": "leafia:external/apexconsole2switch", "stream": false}]},
+  "external.sbwallbutton": {"subtitle": "subtitles.ccp.sbwallbutton", "category": "block", "sounds": [{"name": "leafia:external/tinywallbutton", "stream": false}]},
+
+  "weapon.nuke": {"subtitle": "subtitles.weapon.nuke", "category": "player", "sounds": [{"name": "leafia:weapon/nuclearExplosion", "stream": false}]},
+  "weapon.nuke_n": {"subtitle": "subtitles.weapon.nuke_n", "category": "player", "sounds": [{"name": "leafia:weapon/nuclearexplosion_louder", "stream": false}]},
+  "weapon.nuke_d": {"subtitle": "subtitles.weapon.nuke_d", "category": "player", "sounds": [{"name": "leafia:weapon/nuclear_distant_mix_overdrive", "stream": false}]},
+  "weapon.nuke_a": {"category": "player", "sounds": [{"name": "leafia:weapon/nuclear_distant", "stream": false}]},
+  "weapon.nuke_s": {"subtitle": "subtitles.weapon.nuke_s", "category": "player", "sounds": [{"name": "leafia:weapon/nuclear_mini", "stream": false}]},
+  "weapon.nuke_folkvangr": {"subtitle": "subtitles.weapon.nuke_folkvangr", "category": "player", "sounds": [{"name": "leafia:weapon/nuke_folkvangr", "stream": false}]},
+
+  "block.kfc.vs": {"category": "block", "sounds": [{"subtitle": "subtitles.block.kfc.vs", "name": "leafia:external/forcefield_loop", "stream": false}]},
+  "block.kfc.tw": {"category": "block", "sounds": [{"subtitle": "subtitles.block.kfc.tw", "name": "leafia:external/charge_full_hold1", "stream": false}]},
+  "block.kfc.eoh": {"category": "block", "sounds": [{"subtitle": "subtitles.block.kfc.eoh", "name": "leafia:external/avactron_loop", "stream": false}]},
+  "block.kfc.thingy": {"category": "block", "sounds": [{"name": "leafia:leafia/thingy", "stream": false}]},
+  "block.kfc.meltdown": {"category": "block", "sounds": [{"subtitle": "subtitles.block.kfc.meltdown", "name": "leafia:leafia/dfcstress", "stream": true}]},
+  "block.kfc.explode": {"category": "block", "sounds": [{"subtitle": "subtitles.block.kfc.explode", "name": "leafia:leafia/dfcexplode", "stream": false}]},
+
+  "block.laser1.start": {"category": "block", "sounds": [{"subtitle": "subtitles.block.laser.activate", "name": "leafia:external/tentacleboss_beam_blast", "stream": false}]},
+  "block.laser1.loop": {"category": "block", "sounds": [{"name": "leafia:external/crystalboss_beam", "stream": false}]},
+  "block.laser1.stop": {"category": "block", "sounds": [{"subtitle": "subtitles.block.laser.deactivate", "name": "leafia:external/crystalboss_beamout", "stream": false}]},
+  "block.laser2.start": {"category": "block", "sounds": [{"subtitle": "subtitles.block.laser.activate", "name": "leafia:external/crystaltrap_on2", "stream": false}]},
+  "block.laser2.loop": {"category": "block", "sounds": [{"name": "leafia:external/crystaltrap_loop", "stream": false}]},
+  "block.laser2.stop": {"category": "block", "sounds": [{"subtitle": "subtitles.block.laser.deactivate", "name": "leafia:external/crystaltrap_off", "stream": false}]},
+
+  "music.422fgame": {"category": "music", "sounds": [{"name": "leafia:music/422fgame", "stream": true}]},
+  "music.422fmenu": {"category": "music", "sounds": [{"name": "leafia:music/422fmenu", "stream": true}]},
+
+  "music.lsplash.elevator_jam.loop": {"category": "music", "sounds": [{"name": "leafia:elevators/radio/elevator_jam_loop", "stream": true}]},
+  "music.lsplash.elevator_jam.end": {"category": "music", "sounds": [{"name": "leafia:elevators/radio/elevator_jam_end", "stream": true}]},
+  "music.incompetech.local_forecast": {"category": "music", "sounds": [{"name": "leafia:elevators/radio/local_forecast", "stream": true}]},
+
+  "music.bgm013_50": {"category": "music", "sounds": [{"name": "leafia:misc/bgm_013-50", "stream": false}]},
+
+  "item.pointed": {"subtitle": "subtitles.item.pointed", "category": "neutral", "sounds": ["leafia:entity/slicer3","leafia:weapon/hit_metal0"]},
+  "elevators.s6beep": { "category": "block", "sounds": ["leafia:elevators/s6_beep"]},
+  "elevators.s6bell": { "category": "block", "sounds": ["leafia:elevators/s6_bell"]},
+  "elevators.electronicpingshort": { "category": "block", "sounds": ["leafia:elevators/electronicpingshort"]},
+  "elevators.skyliftarrive": { "category": "block", "sounds": ["leafia:elevators/skylift_arrive"]},
+  "ui.button.invalid": { "category": "block", "sounds": ["leafia:external/clickon_error"]},
+  "external.mus_sfx_a_lithit": { "subtitle": "subtitles.block.dfc.energyburst", "category": "block", "sounds": ["leafia:external/mus_sfx_a_lithit"]},
+  "external.lsplash.crucifix": { "category": "block", "sounds": ["leafia:external/lsplash_crucifix"]},
+  "external.lsplash.crucifix_fail": { "category": "block", "sounds": ["leafia:external/lsplash_crucifix_fail"]},
+  "external.crafting_tech1_part": {"subtitle": "subtitles.block.soldering",  "category": "block", "sounds": ["leafia:external/crafting_tech1_part"]},
+
+  "external.mechcrafting_lower": { "category": "block", "sounds": ["leafia:external/mechcrafting_lower"]},
+  "external.mechcrafting_raise": { "category": "block", "sounds": ["leafia:external/mechcrafting_raise"]},
+  "external.mechcrafting_loop": { "category": "block", "sounds": ["leafia:external/mechcrafting_loop"]},
+  "external.mechcrafting_weld": { "category": "block", "sounds": ["leafia:external/mechcrafting_weld"]},
+  "external.overload": { "category": "block", "sounds": ["leafia:external/1205987156"]},
+  "external.longexplosion": { "category": "block", "sounds": ["leafia:external/178962800"]},
+  "external.actualexplosion": { "category": "block", "sounds": ["leafia:external/169628396"]},
+  "external.glitch_alpha10302": { "category": "block", "sounds": ["leafia:external/glitch_alpha10302"]},
+
+  "block.az5": { "subtitle": "subtitles.block.az5", "category": "block", "sounds": ["leafia:external/az5"]},
+
+  "item.geiger1": {"subtitle": "subtitles.item.geiger", "category": "player", "sounds": [{"name": "leafia:tool/geiger1", "stream": false}]},
+  "item.geiger2": {"subtitle": "subtitles.item.geiger", "category": "player", "sounds": [{"name": "leafia:tool/geiger2", "stream": false}]},
+  "item.geiger3": {"subtitle": "subtitles.item.geiger", "category": "player", "sounds": [{"name": "leafia:tool/geiger3", "stream": false}]},
+  "item.geiger4": {"subtitle": "subtitles.item.geiger", "category": "player", "sounds": [{"name": "leafia:tool/geiger4_a", "stream": false},{"name": "leafia:tool/geiger4_b", "stream": false},{"name": "leafia:tool/geiger4_c", "stream": false},{"name": "leafia:tool/geiger4_d", "stream": false},{"name": "leafia:tool/geiger4_e", "stream": false},{"name": "leafia:tool/geiger4_f", "stream": false}]},
+  "item.geiger5": {"subtitle": "subtitles.item.geiger", "category": "player", "sounds": [{"name": "leafia:tool/geiger5_a", "stream": false},{"name": "leafia:tool/geiger5_b", "stream": false},{"name": "leafia:tool/geiger5_c", "stream": false},{"name": "leafia:tool/geiger5_d", "stream": false}]},
+  "item.geiger6": {"subtitle": "subtitles.item.geiger", "category": "player", "sounds": [{"name": "leafia:tool/geiger6_a", "stream": false},{"name": "leafia:tool/geiger6_b", "stream": false},{"name": "leafia:tool/geiger6_c", "stream": false},{"name": "leafia:tool/geiger6_d", "stream": false},{"name": "leafia:tool/geiger6_e", "stream": false},{"name": "leafia:tool/geiger6_f", "stream": false}]},
+  "item.geiger7": {"subtitle": "subtitles.item.geiger", "category": "player", "sounds": [{"name": "leafia:tool/geiger7_a", "stream": false},{"name": "leafia:tool/geiger7_b", "stream": false},{"name": "leafia:tool/geiger7_c", "stream": false}]},
+  "item.geiger8": {"subtitle": "subtitles.item.geiger", "category": "player", "sounds": [{"name": "leafia:tool/geiger8_a", "stream": false},{"name": "leafia:tool/geiger8_b", "stream": false},{"name": "leafia:tool/geiger8_c", "stream": false}]},
+  "item.geiger9": {"subtitle": "subtitles.item.geiger", "category": "player", "sounds": [{"name": "leafia:tool/geiger9_a", "stream": false},{"name": "leafia:tool/geiger9_b", "stream": false},{"name": "leafia:tool/geiger9_c", "stream": false}]},
+
+  "item.advisor_activate": { "category": "player", "sounds": ["leafia:tool/advisor_activate"]},
+  "item.advisor_warning": { "category": "player", "sounds": ["leafia:tool/advisor_warning"]},
+
+  "external.fuckingfortnite": { "subtitle": "subtitles.block.dfc.ignite", "category": "block", "sounds": ["leafia:external/ecr_startup"]},
+
+  "external.reactor_door_handle": { "subtitle": "subtitles.block.reactor_door_handle", "category": "block", "sounds": ["leafia:external/reactordoor_handle"]},
+  "external.reactor_door_open": { "subtitle": "subtitles.block.reactor_door_open", "category": "block", "sounds": ["leafia:external/reactordoor_open"]},
+  "external.reactor_door_close": { "subtitle": "subtitles.block.reactor_door_close", "category": "block", "sounds": ["leafia:external/reactordoor_close"]},
+
+  "external.sbesrottenrain": { "subtitle": "subtitles.weather.rain", "category": "weather", "sounds": ["leafia:external/rottenrain1","leafia:external/rottenrain2","leafia:external/rottenrain3"] },
+  "external.sbesrottenrain.above": { "subtitle": "subtitles.weather.rain", "category": "weather", "sounds": ["leafia:external/rottenrain_filtered1","leafia:external/rottenrain_filtered2","leafia:external/rottenrain_filtered3"] },
+
+  "external.sbmoon_surface": { "category": "ambient", "sounds": [{ "name": "leafia:external/moon_surface", "stream": true }] },
+
+  "external.eversionsong7cut": { "category": "block", "sounds": ["leafia:external/song7_cut"]},
+
+  "music.wtf": { "category": "record", "sounds": [{ "name": "leafia:leafia/untitled", "stream": true }] },
+
+  "external.scp_sl_gate_open.start": { "category": "block", "sounds": [{ "name": "leafia:external/7509847163_start", "stream": false }] },
+  "external.scp_sl_gate_open.end": { "category": "block", "sounds": [{ "name": "leafia:external/7509847163_end", "stream": false }] },
+  "external.scp_sl_gate_close.start": { "category": "block", "sounds": [{ "name": "leafia:external/7509830749_start", "stream": false }] },
+  "external.scp_sl_gate_close.end": { "category": "block", "sounds": [{ "name": "leafia:external/7509830749_end", "stream": false }] },
+
+  "ui.button.keypad": { "category": "block", "sounds": [{ "name": "leafia:external/keypad_press", "stream": false }] },
+
+  "misc.hsp_active": { "category": "block", "sounds": [{ "name": "leafia:misc/hsp_active", "stream": false }] },
+  "misc.hsp_ignite": { "category": "block", "sounds": [{ "name": "leafia:misc/hsp_ignite", "stream": false }] },
+  "block.kfc.detonate": { "category": "block", "sounds": [{ "name": "leafia:external/1391727615", "stream": false }] },
+  "block.amsp.explode": { "category": "block", "sounds": [{ "name": "leafia:external/130768997", "stream": false }] },
+
+  "player.static": {"category": "player", "sounds": [{"name": "leafia:leafia/static", "stream": false}]},
+
+  "weapon.amRifleCharge": {"subtitle": "subtitles.weapon.am_rifle_charge", "category": "player", "sounds": [{"name": "leafia:external/charge_up15", "stream": false}]},
+  "weapon.amRifleFire": {"subtitle": "subtitles.weapon.am_rifle_fire", "category": "player", "sounds": [{"name": "leafia:external/am_rifle", "stream": false}]},
+  "block.fan": {"subtitle": "subtitles.block.fan", "category": "player", "sounds": [{"name": "leafia:external/furnaceinflamedhighfilter", "stream": false}]},
+
+  "weapon.lockon0": {"category": "player", "sounds": [{"name": "leafia:leafia/lockon_0", "stream": false}]},
+  "weapon.lockon1": {"category": "player", "sounds": [{"name": "leafia:leafia/lockon_1", "stream": false}]},
+  "weapon.lockon2": {"category": "player", "sounds": [{"name": "leafia:leafia/lockon_2", "stream": false}]}
+}
