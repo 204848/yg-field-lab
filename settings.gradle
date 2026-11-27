@@ -1,13 +1,16 @@
 pluginManagement {
     repositories {
         // CN mirror first (slow network), official sources below as fallback
-        maven {
-            name 'Tencent Mirror'
-            url 'https://mirrors.cloud.tencent.com/nexus/repository/maven-public/'
-        }
-        maven {
-            name 'Tencent Gradle Plugins'
-            url 'https://mirrors.cloud.tencent.com/nexus/repository/gradle-plugins/'
+        if (!System.getenv('CI')) {
+            // 只有本机构建才走国内镜像，GitHub Actions 上直接用官方源
+            maven {
+                name 'Tencent Mirror'
+                url 'https://mirrors.cloud.tencent.com/nexus/repository/maven-public/'
+            }
+            maven {
+                name 'Tencent Gradle Plugins'
+                url 'https://mirrors.cloud.tencent.com/nexus/repository/gradle-plugins/'
+            }
         }
         maven {
             // CN mirror first (slow network), official sources below as fallback
