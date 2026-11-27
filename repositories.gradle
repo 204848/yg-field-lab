@@ -2,9 +2,8 @@
 
 repositories {
     // CN mirror first, official sources below
-    maven {
-        name "Tencent Mirror"
-        url "https://mirrors.cloud.tencent.com/nexus/repository/maven-public/"
+    if (!System.getenv('CI')) {
+        maven { name "Tencent Mirror"; url "https://mirrors.cloud.tencent.com/nexus/repository/maven-public/" }
     }
     maven {
         name "Warfactory Releases"

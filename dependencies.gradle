@@ -56,7 +56,8 @@ dependencies {
 
     //implementation rfg.deobf("curse.maven:hbm-nuclear-tech-mod-community-edition-1312314:8174803") // 2.5.0.3
 	//implementation rfg.deobf("maven.modrinth:oKqJzTkl:8te6YIHl") // 2.6.1.0 (remote)
-	implementation rfg.deobf(files("libs/NTM-CE-1.12.2-2.6.1.0.jar")) // 2.6.1.0 (local, 2026-11-25 由 YG 提供)
+	// CI: 用远程 2.6.1.0（本地工作区改成 libs 里的 jar）
+	implementation rfg.deobf("maven.modrinth:oKqJzTkl:8te6YIHl") // 2.6.1.0 (local, 2026-11-25 由 YG 提供)
 
     implementation rfg.deobf("curse.maven:opencomputers-223008:6608365")
     implementation files("libs/Computronics-1.12.2-1.6.6-deobf.jar")
