@@ -58,8 +58,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-@Mod(modid = Tags.MODID, version = "Unknown", name = Tags.MODNAME, acceptedMinecraftVersions = "[1.12.2]",
-		dependencies = "required-after:hbm@[2.6.1.0,);required:mixinbooter;required-after:leafia_lgpl_assets;required-after:leafia_lgpl_code;after:ntmspace")
+@Mod(modid = Tags.MODID, version = Tags.VERSION, name = Tags.MODNAME, acceptedMinecraftVersions = "[1.12.2]",
+		// 两个 LGPL 分包默认是 nested（jar-in-jar），Cleanroom 下靠 CleanroomModDiscoverer hook + 自愈兜底
+		// 保证它们能注册上。这里刻意只留软排序（after:）：一旦哪天注册失败，用户看到的是我们自己打的
+		// 中文提示，而不是 FML 的红屏 “缺少 leafia_lgpl_code”。硬依赖会把解释的机会都拿走。
+		dependencies = "required-after:hbm@[2.6.1.0,);required:mixinbooter;"
+				+ "after:leafia_lgpl_code;after:leafia_lgpl_assets;after:ntmspace")
 public class AddonBase {
 	public enum AddonLoadingStage {
 		BLOCKS,
@@ -81,6 +85,15 @@ public class AddonBase {
 
 	static {
 		//LeafiaSoundEvents.init();
+	}
+
+	/**
+	 * FML 在 CONSTRUCTING 阶段实例化本类，这个时机早于 preInit、也早于任何业务代码引用
+	 * {@code com.custom_hbm.*}（LGPL 分包里的类），因此是跑自愈兜底的最佳位置：
+	 * nested mod 没注册上时，这里把两个分包释放到 {@code mods/} 并提示玩家重启。
+	 */
+	public AddonBase() {
+		com.leafia.dev.asm.LeafiaSelfHeal.runEarly();
 	}
 
 	public static <K,V> void handleExpiration(Map<K,Pair<V,Long>> map) {
@@ -122,6 +135,11 @@ public class AddonBase {
 	@EventHandler
 	// preInit "Run before anything else. Read your config, create blocks, items, etc. (Remove if not needed)
 	public void preInit(FMLPreInitializationEvent event) {
+		// 启动自检（报告第四节）：放在最前面，保证这段日志不被后面的注册行为冲掉
+		com.leafia.dev.asm.LeafiaStartupReport.log();
+		// mixin 汇总单独一行（报告第三节第 3 条要的 Leafia: N/M mixins applied）
+		com.leafia.overwrite_contents.MixinConfigPlugin.logSummary();
+
 		// register to the event bus so that we can listen to events
 		MinecraftForge.EVENT_BUS.register(this);
 

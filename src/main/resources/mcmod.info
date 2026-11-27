@@ -1,7 +1,7 @@
 [{
     "modid": "${modid}",
     "name": "${modname}",
-    "description": "Some cursed addon for NTM Community Edition. Field Manager / Simplified Panel build",
+    "description": "Some cursed addon for NTM Community Edition. Field Manager / Simplified Panel build. Bundles leafia_lgpl_code and leafia_lgpl_assets as nested (jar-in-jar) mods; if nested registration is unavailable (e.g. under Cleanroom), they are released into mods/ automatically and the player is told to restart. Their mod IDs are therefore deliberately NOT hard dependencies.",
     "version": "1.5.1.8-cursed-ff2",
     "mcversion": "${mcversion}",
     "logoFile": "",
