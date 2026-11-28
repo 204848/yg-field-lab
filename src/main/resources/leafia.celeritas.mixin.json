@@ -1,0 +1,14 @@
+{
+  "required": false,
+  "package": "com.leafia.overwrite_contents.mixin.mod.celeritas",
+  "plugin": "com.leafia.overwrite_contents.MixinConfigPlugin",
+  "compatibilityLevel": "JAVA_8",
+  "target": "@env(MOD)",
+  "client": [
+    "MixinCeleritasRenderSectionManager"
+  ],
+  "mixins": [],
+  "server": [],
+  "setSourceFile": true,
+  "minVersion": "0.8"
+}

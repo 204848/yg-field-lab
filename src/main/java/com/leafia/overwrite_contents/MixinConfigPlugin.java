@@ -90,6 +90,15 @@ public class MixinConfigPlugin implements IMixinConfigPlugin {
         }
 
         boolean cancel = false;
+        // Celeritas 兼容：目标类是别的渲染后端的内部类，不存在时整段跳过，绝不能因此崩启动。
+        if (simple.startsWith("MixinCeleritas")) {
+            if (!celeritasRenderSectionManagerPresent()) {
+                LOG.debug("[Leafia] 未检测到 Celeritas 的 RenderSectionManager，跳过 mixin {}",
+                        simple);
+                skip(simple, "celeritas-missing");
+                return false;
+            }
+        }
         switch (simple) {
             case "MixinGuiMainMenu_WackySplashes" -> cancel = !AddonConfig.enableWackySplashes;
             case "MixinEntityRenderer_AcidRAin" -> cancel = !AddonConfig.enableAcidRainRender;
@@ -114,9 +123,24 @@ public class MixinConfigPlugin implements IMixinConfigPlugin {
         return true;
     }
 
+    /**
+     * Celeritas 的 RenderSectionManager 是否存在。
+     * <p>
+     * 用<b>类存在性</b>判断而不是版本号字符串：2.6.0-dev 这种版本号完全不可靠，而且用户可能装的是
+     * 别的 Embeddium 移植（包名相同、构建不同）。
+     */
+    private static boolean celeritasRenderSectionManagerPresent() {
+        try {
+            Class.forName("org.embeddedt.embeddium.impl.render.chunk.RenderSectionManager", false,
+                    MixinConfigPlugin.class.getClassLoader());
+            return true;
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
     /** 命中返回匹配到的包前缀，否则 null。非 Cleanroom 一律 null。 */
-    private static String cleanroomExclusion(String targetClassName) {
-        if (targetClassName == null) return null;
+    private static String cleanroomExclusion(String targetClassName) {        if (targetClassName == null) return null;
         boolean cleanroom;
         try {
             cleanroom = LeafiaPlatform.isCleanroom();

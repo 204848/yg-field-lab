@@ -59,6 +59,13 @@ dependencies {
 	// CI: 用远程 2.6.1.0（本地工作区改成 libs 里的 jar）
 	implementation rfg.deobf("maven.modrinth:oKqJzTkl:8te6YIHl") // 2.6.1.0 (local, 2026-11-25 由 YG 提供)
 
+	// Celeritas（1.12.2 的 Embeddium/Sodium 移植）只在运行期存在；编译期只需要它的类型，
+	// 用来写"替换 HBM 那个 fragile mixin"的兼容注入。没有这个 jar 时整段跳过，不影响构建。
+	def celeritasJar = file('libs/01-celeritas-forge-mc12.2-2.6.0-dev.jar')
+	if (celeritasJar.exists()) {
+		compileOnly files(celeritasJar)
+	}
+
     implementation rfg.deobf("curse.maven:opencomputers-223008:6608365")
     implementation files("libs/Computronics-1.12.2-1.6.6-deobf.jar")
     runtimeOnlyNonPublishable rfg.deobf(files("libs/Backups-1.12.2-1.5.7.jar"))
